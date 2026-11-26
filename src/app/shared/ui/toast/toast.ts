@@ -16,10 +16,16 @@ import { NxIcon } from '../icon/icon';
 
 export type ToastTone = 'success' | 'error' | 'info';
 
+export interface ToastAction {
+  readonly label: string;
+  readonly run: () => void;
+}
+
 export interface Toast {
   readonly id: number;
   readonly tone: ToastTone;
   readonly message: string;
+  readonly action?: ToastAction;
 }
 
 const DEFAULT_DURATION = 5000;
@@ -37,10 +43,15 @@ export class ToastService {
     inject(DestroyRef).onDestroy(() => this.timers.forEach((timer) => clearTimeout(timer)));
   }
 
-  show(message: string, tone: ToastTone = 'success', duration = DEFAULT_DURATION): number {
+  show(
+    message: string,
+    tone: ToastTone = 'success',
+    duration = DEFAULT_DURATION,
+    action?: ToastAction,
+  ): number {
     this.nextId += 1;
     const id = this.nextId;
-    this.items.update((items) => [...items, { id, tone, message }]);
+    this.items.update((items) => [...items, { id, tone, message, action }]);
     if (duration > 0) {
       this.timers.set(
         id,
@@ -77,6 +88,11 @@ export class ToastService {
       <svg nx-icon [icon]="icon()" size="16"></svg>
     </span>
     <p class="message">{{ toast().message }}</p>
+    @if (toast().action; as action) {
+      <button type="button" class="action" (click)="action.run(); dismiss.emit()">
+        {{ action.label }}
+      </button>
+    }
     <button
       type="button"
       nx-icon-button

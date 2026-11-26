@@ -7,6 +7,7 @@ import { TranslatedTitleStrategy } from '@core/i18n/translated-title.strategy';
 import { FakeAuthRepository, TEST_USER, initTestAuth, provideTestAuth } from '../testing/auth';
 import { provideTestI18n } from '../testing/i18n';
 import { provideTestFinances } from '../testing/finances';
+import { provideTestNotifications } from '../testing/notifications';
 import { provideTestOrganization } from '../testing/organization';
 import { routes } from './app.routes';
 
@@ -43,6 +44,7 @@ async function setup(user: typeof TEST_USER | null): Promise<void> {
       provideTestAuth(new FakeAuthRepository(user)),
       provideTestFinances(),
       provideTestOrganization(),
+      provideTestNotifications(),
       { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },
     ],
   });

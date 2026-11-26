@@ -2,12 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Lock } from 'lucide';
 import type { ThemePreference } from '@core/theme/theme';
+import { InstallPrompt } from '@core/pwa/install-prompt';
 import { ThemeService } from '@core/theme/theme.service';
 import { AuthStore } from '@features/auth/application/auth-store';
 import { type AuthErrorCode, toAuthError } from '@features/auth/domain/auth-error';
 import type { UserLocale, WeekStart } from '@features/auth/domain/auth-user';
 import { authMessageKey } from '@features/auth/presentation/auth-messages';
+import { NotificationsCard } from '@features/notifications/presentation/notifications-card';
 import { NxAlert } from '@shared/ui/alert/alert';
+import { NxButton } from '@shared/ui/button/button';
 import { NxCard, NxCardHeader } from '@shared/ui/card/card';
 import { NxIcon } from '@shared/ui/icon/icon';
 import { NxSegmented, type SegmentedOption } from '@shared/ui/segmented/segmented';
@@ -19,7 +22,16 @@ const SAMPLE_CENTS = 184230;
 
 @Component({
   selector: 'nx-preferences-page',
-  imports: [NxAlert, NxCard, NxCardHeader, NxIcon, NxSegmented, TranslocoPipe],
+  imports: [
+    NotificationsCard,
+    NxAlert,
+    NxButton,
+    NxCard,
+    NxCardHeader,
+    NxIcon,
+    NxSegmented,
+    TranslocoPipe,
+  ],
   template: `
     @if (error(); as code) {
       <nx-alert class="error" tone="danger">{{ messageKey(code) | transloco }}</nx-alert>
@@ -51,6 +63,20 @@ const SAMPLE_CENTS = 184230;
           />
           <p class="muted">{{ 'settings.preferences.languageHint' | transloco }}</p>
         </nx-card>
+
+        <nx-card class="app">
+          <nx-card-header [heading]="'pwa.title' | transloco" />
+          @if (installer.installed()) {
+            <p class="muted">{{ 'pwa.installed' | transloco }}</p>
+          } @else if (installer.canInstall()) {
+            <p class="muted">{{ 'pwa.installHint' | transloco }}</p>
+            <button type="button" nx-button variant="secondary" (click)="install()">
+              {{ 'pwa.install' | transloco }}
+            </button>
+          } @else {
+            <p class="muted">{{ 'pwa.manualHint' | transloco }}</p>
+          }
+        </nx-card>
       </div>
 
       <div class="column">
@@ -75,6 +101,8 @@ const SAMPLE_CENTS = 184230;
           </p>
           <p class="muted">{{ 'settings.preferences.currencyHint' | transloco }}</p>
         </nx-card>
+
+        <nx-notifications-card />
       </div>
 
       <nx-card class="wide" variant="muted">
@@ -100,6 +128,11 @@ const SAMPLE_CENTS = 184230;
       @include bp(desktop) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+    }
+    .app {
+      display: grid;
+      gap: var(--nx-space-3);
+      justify-items: start;
     }
     .wide {
       grid-column: 1 / -1;
@@ -174,6 +207,7 @@ export class PreferencesPage {
   });
 
   protected readonly theme = inject(ThemeService).preference;
+  protected readonly installer = inject(InstallPrompt);
 
   protected readonly weekStartsOn = computed(() => this.store.authUser()?.weekStartsOn ?? 1);
 
@@ -186,6 +220,12 @@ export class PreferencesPage {
       year: 'numeric',
     }).format(new Date()),
   );
+
+  protected async install(): Promise<void> {
+    if (await this.installer.install()) {
+      this.toast.success(this.transloco.translate('pwa.installedToast'));
+    }
+  }
 
   protected changeLanguage(locale: UserLocale): Promise<void> {
     return this.save({ locale });

@@ -771,5 +771,49 @@
       "tasks": "Tareas pendientes: {{count}}. Las primeras:\n{{list}}",
       "noTasks": "No tienes tareas pendientes."
     }
+  },
+  "pwa": {
+    "updateReady": "Hay una versión nueva de NEXO.",
+    "updateBroken": "NEXO necesita recargarse para seguir funcionando.",
+    "reload": "Recargar",
+    "title": "Aplicación",
+    "install": "Instalar NEXO",
+    "installHint": "Instálala para abrirla como una app, con su propio icono y sin la barra del navegador.",
+    "installed": "Estás usando NEXO como app instalada.",
+    "installedToast": "NEXO se ha instalado",
+    "manualHint": "Puedes instalar NEXO desde el menú del navegador: «Instalar aplicación» o, en iPhone, «Compartir» → «Añadir a pantalla de inicio»."
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "loading": "Comprobando este dispositivo…",
+    "unsupported": "Este navegador no admite notificaciones push.",
+    "installFirst": "En iPhone y iPad, añade NEXO a la pantalla de inicio y ábrelo desde allí para activar las notificaciones.",
+    "blocked": "Las notificaciones están bloqueadas para NEXO. Actívalas en los ajustes del navegador y vuelve a intentarlo.",
+    "device": "Avisos en este dispositivo",
+    "deviceHint": "Cada dispositivo se activa por separado.",
+    "which": "Qué avisos quieres recibir",
+    "kinds": {
+      "tasks": "Tareas para hoy",
+      "tasksHint": "A las 8:00, si tienes tareas que vencen ese día.",
+      "events": "Eventos que empiezan pronto",
+      "eventsHint": "Unos 15–30 minutos antes; los de todo el día, a las 8:00.",
+      "budgets": "Presupuestos",
+      "budgetsHint": "Al llegar al 80 % y al superar el 100 % del mes."
+    },
+    "test": {
+      "send": "Enviar aviso de prueba",
+      "sent": "Aviso de prueba enviado",
+      "title": "NEXO",
+      "body": "Las notificaciones funcionan en este dispositivo."
+    },
+    "enabled": "Notificaciones activadas en este dispositivo",
+    "disabled": "Notificaciones desactivadas en este dispositivo",
+    "demoHint": "En la demo no se programan recordatorios; el aviso de prueba se muestra solo en este navegador.",
+    "errors": {
+      "denied": "No has dado permiso para mostrar notificaciones.",
+      "unavailable": "Las notificaciones aún no están configuradas en el servidor.",
+      "network": "No hay conexión. Inténtalo de nuevo.",
+      "unknown": "No se han podido cambiar las notificaciones."
+    }
   }
 }

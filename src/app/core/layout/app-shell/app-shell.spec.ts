@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../../app.routes';
 import { provideTestI18n } from '../../../../testing/i18n';
 import { provideTestFinances } from '../../../../testing/finances';
+import { provideTestNotifications } from '../../../../testing/notifications';
 import { provideTestOrganization } from '../../../../testing/organization';
 import { LanguageService } from '../../i18n/language.service';
 import { TranslatedTitleStrategy } from '../../i18n/translated-title.strategy';
@@ -40,6 +41,7 @@ describe('AppShell', () => {
         provideTestAuth(repository),
         provideTestFinances(),
         provideTestOrganization(),
+        provideTestNotifications(),
         { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },
       ],
     });
@@ -114,6 +116,7 @@ describe('AppShell in demo mode', () => {
         provideTestAuth(),
         provideTestFinances(),
         provideTestOrganization(),
+        provideTestNotifications(),
         { provide: APP_MODE, useValue: 'demo' },
         { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },
       ],

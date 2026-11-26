@@ -13,10 +13,12 @@ import {
 } from '../../../../testing/auth';
 import { ToastService } from '@shared/ui/toast/toast';
 import { provideTestI18n } from '../../../../testing/i18n';
+import { FakePushGateway, provideTestNotifications } from '../../../../testing/notifications';
 import { SETTINGS_ROUTES } from './settings.routes';
 
 let repository: FakeAuthRepository;
 let avatars: FakeAvatarStorage;
+let push = new FakePushGateway();
 
 async function settle(harness: RouterTestingHarness): Promise<void> {
   for (let round = 0; round < 3; round += 1) {
@@ -46,6 +48,7 @@ async function open(url: string, user: FakeAuthRepository['user'] = TEST_USER) {
         withComponentInputBinding(),
       ),
       provideTestAuth(repository, avatars),
+      provideTestNotifications(push),
     ],
   });
   await initTestAuth();
@@ -243,5 +246,80 @@ describe('preferences page', () => {
     const { root } = await open('/app/settings/preferences');
 
     expect(root.querySelector('.preview b')?.textContent?.replace(/\s/g, ' ')).toBe('1.842,30 €');
+  });
+});
+
+describe('notification settings', () => {
+  beforeEach(() => {
+    push = new FakePushGateway();
+  });
+
+  function card(root: HTMLElement): HTMLElement {
+    return root.querySelector<HTMLElement>('nx-notifications-card')!;
+  }
+
+  function deviceSwitch(root: HTMLElement): HTMLInputElement {
+    return card(root).querySelector<HTMLInputElement>('.device input')!;
+  }
+
+  it('turns on notifications for this device and sends a test', async () => {
+    const { harness, root } = await open('/app/settings/preferences');
+
+    deviceSwitch(root).click();
+    await settle(harness);
+
+    expect(push.subscribed).toBe(true);
+    expect(TestBed.inject(ToastService).toasts().at(-1)?.message).toBe(
+      'Notificaciones activadas en este dispositivo',
+    );
+
+    card(root).querySelector<HTMLButtonElement>('button')!.click();
+    await settle(harness);
+
+    expect(push.tests).toBe(1);
+  });
+
+  it('keeps the switch off when the browser denies permission', async () => {
+    const { harness, root } = await open('/app/settings/preferences');
+    push.failWith = 'denied';
+
+    deviceSwitch(root).click();
+    await settle(harness);
+
+    expect(deviceSwitch(root).checked).toBe(false);
+    expect(card(root).querySelector('nx-alert')?.textContent).toContain('bloqueadas');
+    expect(TestBed.inject(ToastService).toasts().at(-1)?.message).toBe(
+      'No has dado permiso para mostrar notificaciones.',
+    );
+  });
+
+  it('saves which reminders to receive', async () => {
+    const { harness, root } = await open('/app/settings/preferences');
+    const budgets = card(root).querySelectorAll<HTMLInputElement>('fieldset input')[2]!;
+
+    budgets.click();
+    await settle(harness);
+
+    expect(push.reminders).toEqual({ tasks: true, events: true, budgets: false });
+  });
+
+  it('restores a reminder that could not be saved', async () => {
+    const { harness, root } = await open('/app/settings/preferences');
+    push.failWith = 'network';
+    const tasks = card(root).querySelector<HTMLInputElement>('fieldset input')!;
+
+    tasks.click();
+    await settle(harness);
+
+    expect(tasks.checked).toBe(true);
+    expect(push.reminders.tasks).toBe(true);
+  });
+
+  it('asks to add the app to the home screen on iPhone', async () => {
+    push.supportValue = 'install';
+    const { root } = await open('/app/settings/preferences');
+
+    expect(card(root).textContent).toContain('pantalla de inicio');
+    expect(card(root).querySelector('input')).toBeNull();
   });
 });

@@ -771,5 +771,49 @@
       "tasks": "Pending tasks: {{count}}. The first ones:\n{{list}}",
       "noTasks": "You have no pending tasks."
     }
+  },
+  "pwa": {
+    "updateReady": "A new version of NEXO is available.",
+    "updateBroken": "NEXO needs to reload to keep working.",
+    "reload": "Reload",
+    "title": "App",
+    "install": "Install NEXO",
+    "installHint": "Install it to open it like an app, with its own icon and without the browser bar.",
+    "installed": "You are using NEXO as an installed app.",
+    "installedToast": "NEXO has been installed",
+    "manualHint": "You can install NEXO from the browser menu: “Install app” or, on iPhone, “Share” → “Add to Home Screen”."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "loading": "Checking this device…",
+    "unsupported": "This browser does not support push notifications.",
+    "installFirst": "On iPhone and iPad, add NEXO to the Home Screen and open it from there to turn on notifications.",
+    "blocked": "Notifications are blocked for NEXO. Allow them in the browser settings and try again.",
+    "device": "Notifications on this device",
+    "deviceHint": "Each device is turned on separately.",
+    "which": "Which reminders you want",
+    "kinds": {
+      "tasks": "Tasks for today",
+      "tasksHint": "At 8:00 if you have tasks due that day.",
+      "events": "Events starting soon",
+      "eventsHint": "About 15–30 minutes before; all-day events at 8:00.",
+      "budgets": "Budgets",
+      "budgetsHint": "When a monthly budget reaches 80% and when it goes over 100%."
+    },
+    "test": {
+      "send": "Send a test notification",
+      "sent": "Test notification sent",
+      "title": "NEXO",
+      "body": "Notifications work on this device."
+    },
+    "enabled": "Notifications turned on for this device",
+    "disabled": "Notifications turned off for this device",
+    "demoHint": "The demo does not schedule reminders; the test notification only shows in this browser.",
+    "errors": {
+      "denied": "You have not allowed notifications.",
+      "unavailable": "Notifications are not set up on the server yet.",
+      "network": "You are offline. Try again.",
+      "unknown": "Notifications could not be changed."
+    }
   }
 }
