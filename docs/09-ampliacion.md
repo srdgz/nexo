@@ -30,11 +30,45 @@ Funcionalidades acordadas el 13/11/2026, tras cerrar el MVP (Fases 0–5 y Ajust
 
 ## Lo que necesito de ti en cada fase
 
-| Fase | Qué hacer tú                                                                                                                     |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 6    | Aplicar la migración de `profiles.theme` en el SQL Editor                                                                        |
-| 7    | Guardar `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` como secretos de Supabase y desplegar la función |
-| 9    | Aplicar la migración `20261113150000_realtime.sql` en el SQL Editor                                                              |
-| 10   | Crear una clave en Google AI Studio, guardarla como secreto `GEMINI_API_KEY` y desplegar la función `assistant`                  |
-| 11   | Guardar las claves VAPID como secretos y activar `pg_cron`                                                                       |
-| 12   | Crear el proyecto en Sentry y en Vercel                                                                                          |
+| Fase | Qué hacer tú                                                                                                                       |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 6    | Aplicar la migración de `profiles.theme` en el SQL Editor                                                                          |
+| 7    | Guardar `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` como secretos de Supabase y desplegar la función   |
+| 9    | Aplicar la migración `20261113150000_realtime.sql` en el SQL Editor                                                                |
+| 10   | Crear una clave en Google AI Studio, guardarla como secreto `GEMINI_API_KEY` y desplegar la función `assistant`                    |
+| 11   | Aplicar la migración de notificaciones, guardar las claves VAPID y el secreto del cron, desplegar `push` y programarla (ver abajo) |
+| 12   | Crear el proyecto en Sentry y en Vercel                                                                                            |
+
+## Puesta en marcha de las notificaciones (Fase 11)
+
+1. Aplicar `supabase/migrations/20261126090000_push_notifications.sql` en el SQL Editor.
+2. Generar las claves VAPID en local: `npx web-push generate-vapid-keys`.
+3. Guardar como secretos de las Edge Functions: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `PUSH_CRON_SECRET` (una cadena aleatoria larga). Opcional: `VAPID_SUBJECT` (`mailto:` o URL; por defecto la de Vercel).
+4. Desplegar la función `push` con «Verify JWT» desactivado (comprueba ella misma el usuario o el secreto del cron).
+5. En Database → Extensions, activar `pg_cron` y `pg_net`.
+6. En el SQL Editor, guardar la URL y el secreto en Vault y programar la llamada:
+
+```sql
+select vault.create_secret('https://<ref>.supabase.co', 'nexo_project_url');
+select vault.create_secret('<el mismo PUSH_CRON_SECRET>', 'nexo_push_cron_secret');
+
+select cron.schedule(
+  'nexo-push-reminders',
+  '*/15 * * * *',
+  $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'nexo_project_url')
+      || '/functions/v1/push',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (
+        select decrypted_secret from vault.decrypted_secrets where name = 'nexo_push_cron_secret'
+      )
+    ),
+    body := '{}'::jsonb
+  );
+  $$
+);
+```
+
+Para comprobarlo: activar los avisos en Preferencias y pulsar «Enviar aviso de prueba». El navegador integrado de algunos editores no admite service workers; hay que probarlo en Chrome, Edge, Firefox o la app instalada.
