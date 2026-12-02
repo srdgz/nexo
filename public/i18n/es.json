@@ -761,7 +761,7 @@
       "unknown": "Algo ha fallado. Inténtalo de nuevo."
     },
     "demo": {
-      "help": "En la demo entiendo frases sencillas como «Gasté 12 € en el súper», «Recuérdame pagar el alquiler mañana», «¿Cuánto he gastado este mes?» o «¿Qué tareas tengo pendientes?».",
+      "help": "En la demo entiendo frases sencillas como «Gasté 12 € en el súper», «Recuérdame pagar el alquiler mañana», «¿Cuánto he gastado este mes?», «¿Cómo voy con los presupuestos?» o «¿Qué tareas tengo pendientes?».",
       "expenseDone": "Listo, he apuntado el gasto de {{amount}}.",
       "incomeDone": "Listo, he apuntado el ingreso de {{amount}}.",
       "taskDone": "Hecho: he creado la tarea «{{title}}».",
@@ -769,7 +769,11 @@
       "failed": "No he podido hacerlo con esos datos. Prueba a escribirlo de otra forma.",
       "summary": "Este mes llevas {{income}} de ingresos y {{expenses}} de gastos. Balance: {{balance}}.",
       "tasks": "Tareas pendientes: {{count}}. Las primeras:\n{{list}}",
-      "noTasks": "No tienes tareas pendientes."
+      "noTasks": "No tienes tareas pendientes.",
+      "budgets": "Presupuestos de este mes:\n{{list}}",
+      "budgetLine": "{{category}}: {{spent}} de {{budget}}",
+      "budgetOver": "{{category}}: {{spent}} de {{budget}} (superado)",
+      "noBudgets": "No tienes presupuestos este mes."
     }
   },
   "pwa": {

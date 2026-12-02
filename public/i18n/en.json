@@ -761,7 +761,7 @@
       "unknown": "Something went wrong. Try again."
     },
     "demo": {
-      "help": "In the demo I understand simple sentences such as “Spent €12 at the supermarket”, “Remind me to pay the rent tomorrow”, “How much have I spent this month?” or “Which tasks do I have pending?”.",
+      "help": "In the demo I understand simple sentences such as “Spent €12 at the supermarket”, “Remind me to pay the rent tomorrow”, “How much have I spent this month?”, “How are my budgets going?” or “Which tasks do I have pending?”.",
       "expenseDone": "Done, I have recorded the expense of {{amount}}.",
       "incomeDone": "Done, I have recorded the income of {{amount}}.",
       "taskDone": "Done: I created the task “{{title}}”.",
@@ -769,7 +769,11 @@
       "failed": "I could not do it with that information. Try writing it another way.",
       "summary": "This month you have {{income}} of income and {{expenses}} of expenses. Balance: {{balance}}.",
       "tasks": "Pending tasks: {{count}}. The first ones:\n{{list}}",
-      "noTasks": "You have no pending tasks."
+      "noTasks": "You have no pending tasks.",
+      "budgets": "Budgets this month:\n{{list}}",
+      "budgetLine": "{{category}}: {{spent}} of {{budget}}",
+      "budgetOver": "{{category}}: {{spent}} of {{budget}} (over)",
+      "noBudgets": "You have no budgets this month."
     }
   },
   "pwa": {

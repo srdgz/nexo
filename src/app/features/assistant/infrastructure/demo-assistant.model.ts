@@ -9,7 +9,7 @@ import type {
 export type Translate = (key: string, params?: Record<string, unknown>) => string;
 export type FormatMoney = (euros: number) => string;
 
-type Intent = 'expense' | 'income' | 'task' | 'summary' | 'tasks' | 'help';
+type Intent = 'expense' | 'income' | 'task' | 'summary' | 'tasks' | 'budgets' | 'help';
 
 const CATEGORY_HINTS: Readonly<Record<string, readonly string[]>> = {
   'alimentacion|groceries': ['super', 'mercado', 'compra', 'grocer', 'fruta', 'food'],
@@ -50,6 +50,9 @@ function intentOf(text: string): Intent {
   }
   if (/(recuerd|recordar|anota|apunta|remind|todo|to-do)/.test(value)) {
     return 'task';
+  }
+  if (/(presupuesto|budget)/.test(value)) {
+    return 'budgets';
   }
   if (/(pendiente|que tengo que|tareas|my tasks|to do list)/.test(value)) {
     return 'tasks';
@@ -168,6 +171,8 @@ export class DemoAssistantModel implements AssistantModel {
         return last ? this.summary(last) : this.call('month_summary', {});
       case 'tasks':
         return last ? this.tasks(last) : this.call('list_tasks', { status: 'open' });
+      case 'budgets':
+        return last ? this.budgets(last) : this.call('budget_status', {});
       default:
         return this.say('assistant.demo.help');
     }
@@ -222,6 +227,30 @@ export class DemoAssistantModel implements AssistantModel {
           list: titles.join('\n'),
         })
       : this.say('assistant.demo.noTasks');
+  }
+
+  private budgets(last: ToolResult): Promise<ModelReply> {
+    const rows = (last.output['result'] ?? []) as {
+      category: string;
+      budget: number;
+      spent: number;
+    }[];
+    if (!rows.length) {
+      return this.say('assistant.demo.noBudgets');
+    }
+    const lines = rows.map((row) =>
+      this.translate(
+        row.spent > row.budget ? 'assistant.demo.budgetOver' : 'assistant.demo.budgetLine',
+        {
+          category: row.category,
+          spent: this.money(row.spent),
+          budget: this.money(row.budget),
+        },
+      ),
+    );
+    return this.say('assistant.demo.budgets', {
+      list: lines.map((line) => `• ${line}`).join('\n'),
+    });
   }
 
   private call(name: string, args: Record<string, unknown>): Promise<ModelReply> {

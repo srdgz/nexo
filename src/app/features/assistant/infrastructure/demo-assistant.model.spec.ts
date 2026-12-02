@@ -76,4 +76,48 @@ describe('DemoAssistantModel', () => {
 
     expect(reply.text).toBe('assistant.demo.cancelled');
   });
+
+  it('answers how the budgets are going and flags the ones over the limit', async () => {
+    const user: AssistantTurn = { role: 'user', text: '¿Cómo voy con los presupuestos?' };
+    const first = await model.reply(request([user]));
+    expect(first.calls[0]?.name).toBe('budget_status');
+
+    const reply = await model.reply(
+      request([
+        user,
+        { role: 'model', ...first },
+        {
+          role: 'tool',
+          results: [
+            {
+              id: first.calls[0]!.id,
+              name: 'budget_status',
+              output: {
+                result: [
+                  { category: 'Ocio', budget: 120, spent: 58.37, left: 61.63 },
+                  { category: 'Restaurantes', budget: 80, spent: 89.98, left: -9.98 },
+                ],
+              },
+            },
+          ],
+        },
+      ]),
+    );
+
+    expect(reply.text).toContain('assistant.demo.budgets');
+    expect(reply.text).toContain('assistant.demo.budgetLine');
+    expect(reply.text).toContain('assistant.demo.budgetOver');
+    expect(reply.text).toContain('89.98 €');
+  });
+
+  it('says so when there are no budgets', async () => {
+    const reply = await model.reply(
+      request([
+        { role: 'user', text: 'How are my budgets going?' },
+        { role: 'tool', results: [{ id: 'x', name: 'budget_status', output: { result: [] } }] },
+      ]),
+    );
+
+    expect(reply.text).toBe('assistant.demo.noBudgets');
+  });
 });
