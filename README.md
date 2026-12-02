@@ -6,8 +6,6 @@
 
 NEXO is a personal life manager that connects money, tasks and calendar in one place. A task such as "Pay the car insurance" can carry a planned payment; when you complete it, NEXO offers to record the expense and shows its impact on your monthly budget.
 
-> Work in progress. The design phase is complete; development follows the backlog in [`docs/`](docs/README.md).
-
 ## Stack
 
 | Area         | Choice                                                                             |
@@ -16,7 +14,7 @@ NEXO is a personal life manager that connects money, tasks and calendar in one p
 | Architecture | Hexagonal per feature: domain, application, infrastructure, presentation           |
 | Backend      | Supabase: Auth, PostgreSQL with Row Level Security, Edge Functions                 |
 | i18n         | Spanish and English (Transloco)                                                    |
-| Testing      | Vitest, Playwright, pgTAP                                                          |
+| Testing      | Vitest, Playwright with axe-core, pgTAP, Storybook                                 |
 | Deploy       | Vercel                                                                             |
 
 ## Demo mode
@@ -34,16 +32,18 @@ pnpm start
 
 The app runs at http://localhost:4200.
 
-| Script         | What it does                                     |
-| -------------- | ------------------------------------------------ |
-| `pnpm start`   | Development server                               |
-| `pnpm test`    | Unit tests in watch mode (Vitest)                |
-| `pnpm test:ci` | Unit tests once                                  |
-| `pnpm test:db` | Database tests (pgTAP) on an in-memory Postgres  |
-| `pnpm lint`    | ESLint, including the architecture import rules  |
-| `pnpm format`  | Prettier                                         |
-| `pnpm build`   | Production build                                 |
-| `pnpm check`   | Format check, lint, tests and build, like the CI |
+| Script           | What it does                                                   |
+| ---------------- | -------------------------------------------------------------- |
+| `pnpm start`     | Development server                                             |
+| `pnpm test`      | Unit tests in watch mode (Vitest)                              |
+| `pnpm test:ci`   | Unit tests once                                                |
+| `pnpm test:db`   | Database tests (pgTAP) on an in-memory Postgres                |
+| `pnpm test:e2e`  | End-to-end and accessibility tests on the demo at three widths |
+| `pnpm storybook` | Storybook for the shared UI and charts                         |
+| `pnpm lint`      | ESLint, including the architecture import rules                |
+| `pnpm format`    | Prettier                                                       |
+| `pnpm build`     | Production build                                               |
+| `pnpm check`     | Format check, lint, tests and build, like the CI               |
 
 ### Project structure
 

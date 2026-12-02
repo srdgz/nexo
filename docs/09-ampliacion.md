@@ -12,7 +12,7 @@ Funcionalidades acordadas el 13/11/2026, tras cerrar el MVP (Fases 0–5 y Ajust
 | 9    | Supabase Realtime                                                                                     | Necesita que los servicios ya recarguen por versión (patrón de las Fases 3–4)                      |
 | 10   | Asistente de IA: capa de herramientas común, alta en lenguaje natural (A) y chat con herramientas (C) | Reutiliza los casos de uso de finanzas y organización                                              |
 | 11   | PWA y notificaciones push                                                                             | Los recordatorios usan tareas, eventos y presupuestos ya cerrados                                  |
-| 12   | Calidad y despliegue: Playwright, Sentry, Storybook y Vercel                                          | Las pruebas E2E y Storybook cubren la app ya completa                                              |
+| 12   | Calidad y despliegue: Playwright, Storybook y Vercel                                                  | Las pruebas E2E y Storybook cubren la app ya completa                                              |
 
 ## Decisiones
 
@@ -26,7 +26,7 @@ Funcionalidades acordadas el 13/11/2026, tras cerrar el MVP (Fases 0–5 y Ajust
 | D-30 | Realtime          | Supabase Realtime (`postgres_changes`) sobre movimientos, presupuestos, categorías, tareas y eventos, filtrado por `user_id`. Un cambio sube la `version` del servicio afectado y las vistas con `resource()` se recargan. En demo, `BroadcastChannel` entre pestañas                                                                                                                                                                                                                                                                                                                                                                                                                                   | Varias pestañas o dispositivos siempre ven lo mismo, sin código nuevo en las vistas |
 | D-31 | IA                | Capa común de **herramientas** (`core/assistant`): cada feature registra sus herramientas (nombre, esquema JSON, caso de uso). La usan el alta en lenguaje natural y el chat. El modelo es **Google Gemini** (nivel gratuito, `gemini-3.6-flash` por defecto, cambiable con el secreto `GEMINI_MODEL`) y se llama desde la Edge Function `assistant` con `GEMINI_API_KEY` como secreto de Supabase; el bucle de herramientas corre en el navegador con la sesión del usuario (RLS) y las herramientas que escriben datos piden confirmación en la UI. En demo, un adaptador con respuestas guionizadas. En el nivel gratuito Google puede usar los datos para mejorar sus productos: la página lo avisa | Mismos casos de uso para la UI, el asistente y, en el futuro, un servidor MCP       |
 | D-32 | PWA y push        | Service worker de Angular, instalable, con caché del shell. Web Push con claves VAPID: suscripciones en `push_subscriptions`, envío desde una Edge Function programada con `pg_cron` (tareas que vencen, eventos próximos, presupuesto al 80 %). Preferencias de aviso en Ajustes                                                                                                                                                                                                                                                                                                                                                                                                                       | Recordatorios útiles sin app nativa                                                 |
-| D-33 | Calidad           | Playwright con los tres anchos de D-16 contra el modo demo (sin backend), axe-core en cada página; Sentry solo en producción y sin datos personales (`sendDefaultPii: false`, importes y emails filtrados); Storybook para `shared/ui` y `shared/charts`                                                                                                                                                                                                                                                                                                                                                                                                                                                | Las E2E no dependen de Supabase y Sentry no recoge datos financieros                |
+| D-33 | Calidad           | Playwright con los tres anchos de D-16 contra el modo demo (sin backend), axe-core en cada página; Storybook para `shared/ui` y `shared/charts`. Sentry se descartó: la app no envía errores a ningún servicio externo                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Las E2E no dependen de Supabase y ningún dato sale a terceros                       |
 
 ## Lo que necesito de ti en cada fase
 
@@ -37,7 +37,6 @@ Funcionalidades acordadas el 13/11/2026, tras cerrar el MVP (Fases 0–5 y Ajust
 | 9    | Aplicar la migración `20261113150000_realtime.sql` en el SQL Editor                                                                |
 | 10   | Crear una clave en Google AI Studio, guardarla como secreto `GEMINI_API_KEY` y desplegar la función `assistant`                    |
 | 11   | Aplicar la migración de notificaciones, guardar las claves VAPID y el secreto del cron, desplegar `push` y programarla (ver abajo) |
-| 12   | Crear el proyecto en Sentry y en Vercel                                                                                            |
 
 ## Puesta en marcha de las notificaciones (Fase 11)
 
@@ -72,3 +71,8 @@ select cron.schedule(
 ```
 
 Para comprobarlo: activar los avisos en Preferencias y pulsar «Enviar aviso de prueba». El navegador integrado de algunos editores no admite service workers; hay que probarlo en Chrome, Edge, Firefox o la app instalada.
+
+## Calidad (Fase 12)
+
+- **E2E:** `pnpm test:e2e` arranca `ng serve` y recorre el modo demo en Playwright a 375, 768 y 1280 px. Cada página se revisa con axe-core (WCAG 2.2 AA) en los dos temas y se comprueba que no hay scroll horizontal; los flujos cubren registrar un gasto, crear y completar una tarea, el alta con el asistente, el cambio de idioma y la demo compartida entre pestañas. En CI va en su propio job.
+- **Storybook:** `pnpm storybook` (puerto 6006) y `pnpm build-storybook` (también en CI). Historias de `shared/ui` y `shared/charts` con selector de tema en la barra y el addon de accesibilidad en modo error.

@@ -4,6 +4,8 @@ Los componentes de `shared/ui` no conocen Supabase ni entidades de negocio: reci
 
 Vista previa de cada variante en [`design/nexo-diseno.html`](design/nexo-diseno.html) → sección «Componentes».
 
+Desde la Fase 12 los componentes de `shared/ui` y las gráficas de `shared/charts` tienen historias de Storybook junto a su código (`*.stories.ts`): `pnpm storybook` las abre con un selector de tema (Sistema, Claro, Oscuro) y el addon de accesibilidad marca como error cualquier fallo de axe.
+
 ## Base (`shared/ui`)
 
 | Componente                            | Variantes                                                                                                           | Estados                                              | Notas de accesibilidad                                     |
