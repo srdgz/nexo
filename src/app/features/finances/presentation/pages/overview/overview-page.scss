@@ -2,6 +2,7 @@
 
 :host {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--nx-space-4);
 }
 
@@ -33,12 +34,16 @@
   }
 }
 
+.categories {
+  container-type: inline-size;
+}
+
 .breakdown {
   display: grid;
   justify-items: center;
   gap: var(--nx-space-5);
 
-  @include bp(tablet) {
+  @container (min-width: 480px) {
     grid-template-columns: 160px minmax(0, 1fr);
     align-items: center;
   }

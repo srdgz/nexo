@@ -2,6 +2,7 @@
 
 :host {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--nx-space-4);
 }
 
@@ -29,6 +30,8 @@
 
 @include below(tablet) {
   .chips {
+    flex: 1 1 100%;
+    min-width: 0;
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;

@@ -55,12 +55,9 @@
     </nx-menu>
   }
 
-  <button
-    class="avatar-button"
-    [nxMenuTrigger]="userMenu"
-    [attr.aria-label]="'layout.userMenu' | transloco"
-  >
-    <nx-avatar [name]="user()?.displayName ?? ''" [src]="user()?.avatarUrl ?? null" />
+  <button class="avatar-button" [nxMenuTrigger]="userMenu">
+    <span class="nx-visually-hidden">{{ 'layout.userMenu' | transloco }}</span>
+    <nx-avatar decorative [name]="user()?.displayName ?? ''" [src]="user()?.avatarUrl ?? null" />
     @if (mode() === 'desktop') {
       <svg nx-icon [icon]="icons.chevron" size="16"></svg>
     }

@@ -58,10 +58,10 @@
             [class.today]="cell.date === today"
             [class.selected]="cell.date === selected()"
             [attr.aria-pressed]="cell.date === selected()"
-            [attr.aria-label]="cellLabel(cell.date)"
             (click)="select(cell.date)"
           >
-            <span class="number">{{ cell.day }}</span>
+            <span class="nx-visually-hidden">{{ cellLabel(cell.date) }}</span>
+            <span class="number" aria-hidden="true">{{ cell.day }}</span>
             @if (compact()) {
               @if (items.length > 0) {
                 <i class="dot" aria-hidden="true"></i>

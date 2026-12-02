@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { User } from 'lucide';
 import { NxIcon } from '../icon/icon';
 
@@ -57,9 +64,9 @@ export function initialsOf(name: string): string {
     }
   `,
   host: {
-    role: 'img',
-    '[attr.aria-label]': 'name() || null',
-    '[attr.aria-hidden]': 'name() ? null : "true"',
+    '[attr.role]': 'decorative() ? null : "img"',
+    '[attr.aria-label]': 'decorative() ? null : name() || null',
+    '[attr.aria-hidden]': 'decorative() || !name() ? "true" : null',
     '[class]': 'size()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,6 +75,7 @@ export class NxAvatar {
   readonly name = input('');
   readonly src = input<string | null>(null);
   readonly size = input<'sm' | 'md' | 'lg' | 'xl'>('md');
+  readonly decorative = input(false, { transform: booleanAttribute });
 
   protected readonly failed = linkedSignal({ source: this.src, computation: () => false });
   protected readonly visibleSrc = computed(() => (this.failed() ? null : this.src()));
