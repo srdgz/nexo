@@ -16,3 +16,5 @@ playwright-report/
 supabase/.temp/
 supabase/.branches/
 .vercel/
+storybook-static/
+*storybook.log

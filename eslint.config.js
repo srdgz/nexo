@@ -8,7 +8,16 @@ const restrict = (patterns) => ({
 
 module.exports = tseslint.config(
   {
-    ignores: ['dist/', '.angular/', 'coverage/', 'node_modules/', 'docs/'],
+    ignores: [
+      'dist/',
+      '.angular/',
+      'coverage/',
+      'node_modules/',
+      'docs/',
+      'storybook-static/',
+      'playwright-report/',
+      'test-results/',
+    ],
   },
   {
     files: ['**/*.ts'],
